@@ -1,0 +1,68 @@
+<html>
+<head>
+    <title>Login</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="daily_bugle.js"></script>
+</head>
+<header>
+    <row class="header-row">
+        <a href="index.html">
+            <h2>The Daily Bugle</h2>
+        </a>
+</header>
+<body>
+    <h1>Login Page</h1>
+    <a href="index.html"><button type="button">Back</button></a>
+    <form id="loginForm" onsubmit="handleLogin(event)">
+        <label for="username">Username:</label><br>
+        <input type="text" id="username" name="username" required><br>
+        <label for="password">Password:</label><br>
+        <input type="password" id="password" name="password" required><br>
+        <br><br>
+        <input type="submit" value="Login">
+    </form>
+    <p>Don't have an account? <a href="register.html">Register here</a></p>
+
+    <script>
+        async function handleLogin(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById("username").value;
+            const password = document.getElementById("password").value;
+
+            try {
+                const response = await fetch(endpoints["users_login"], {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const data = await response.json();
+                
+                // ADD THIS LINE - Log the response
+                console.log("Login response:", data);
+                
+
+                if (data.error) {
+                    alert(data.error);
+                    return;
+                }
+
+                // Store login state
+                localStorage.setItem('isLoggedIn', 'true');
+                localStorage.setItem('username', data.username);
+                localStorage.setItem('userRole', data.role);
+                localStorage.setItem('userId', data.userId);
+                
+                
+                // Redirect to home page
+                //window.location.href = "index.html";
+            } catch (error) {
+                alert("Login failed: " + error.message);
+            }
+        }
+    </script>
+</body>
+</html>

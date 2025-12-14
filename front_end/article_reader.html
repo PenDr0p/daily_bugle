@@ -1,0 +1,141 @@
+<html>
+<head>
+    <title> Article </title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="daily_bugle.js"></script>
+</head>
+<header>
+    <row class="header-row">
+        <a href="index.html">
+            <h2>The Daily Bugle</h2>
+        </a>
+        <a href="login.html">
+            <button type="button">Login</button>
+        </a>
+    </row>
+    <row>
+        <span>Hello: </span><span id="username_display">Anonymous</span>
+    </row>
+</header>
+<body>
+    <h1 id="article_title">Article title</h1>
+    <h3 id="article_author">Article Author</h2>
+    <span id="article_categories">Categories</span>
+    <p id="article_pub_date">Publish Date: </p>
+    <p id="article_edit_date">Edit Date: </p>
+    <br></br>
+    <row>
+        <column>
+            <div id="article_content">
+                Article content...
+            </div>
+        </column>
+        <column>
+            <span id="article_img"></span>
+        </column>
+    </row>
+    <row>
+        <a id="edit_article_btn" href="#" style="display: none;">
+            <button type="button">Edit Article</button>
+        </a>
+    </row>
+
+    <br><br>
+    <form id="comment_form">
+        <h3>Add a Comment</h3>
+        <textarea id="comment_text" rows="4" cols="50" placeholder="Write your comment here..."></textarea>
+        <br>
+        <button type="button" onclick="submitComment()">Submit Comment</button>
+    </form>
+    <br><br>
+
+    <row>
+        <column>
+            <h3>Comments Section</h3>
+            <div id="commentsList">
+                <!-- Comments will be loaded here -->
+            </div>
+        </column>
+        <column>
+            <div id="adsList">
+                <!-- Ads will be loaded here -->
+            </div>
+        </column>
+    </row>
+
+    <script>
+        const auth = checkAuthStatus();
+        //get article ID from url
+        const urlParams = new URLSearchParams(window.location.search);
+        const articleId = urlParams.get('articleId');
+
+        console.log("User is logged in: " + auth.isLoggedIn);
+        console.log("User is role: " + auth.userRole);
+        if(auth.isLoggedIn && auth.userRole === 'author'){
+            const editBtn = document.getElementById('edit_article_btn');
+            editBtn.href = `article_edit.html?articleId=${articleId}`;
+            editBtn.style.display = 'inline-block'; 
+        }
+        loadArticleDetails(articleId);
+        loadArticleComments(articleId);
+        loadAds();
+
+
+        function submitComment() {
+            const commentText = document.getElementById("comment_text").value;
+            const commentAuthor = auth.userId ?? null; // In a real scenario, fetch the logged-in author's name
+
+            if(commentAuthor == null){
+                alert("Must be logged in to submit a comment.");
+                return;
+            }
+
+            if (commentText.trim() === "") {
+                alert("Comment cannot be empty.");
+                return;
+            }
+            
+            //submit comment to backend
+            fetch(endpoints["comments"], {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ 
+                        authorId: commentAuthor,
+                        articleId: articleId,
+                        comment: commentText
+                     })
+                });
+
+            alert("Comment submitted: " + commentText);
+            document.getElementById("comment_text").value = "";
+
+            //reload comments
+            loadArticleComments(articleId);
+
+        }
+
+        // document.addEventListener('DOMContentLoaded', function() {
+        //     auth = checkAuthStatus();
+        //     //get article ID from url
+        //     const urlParams = new URLSearchParams(window.location.search);
+        //     const articleId = urlParams.get('articleId');
+
+        //     console.log("User is logged in: " + auth.isLoggedIn);
+        //     console.log("User is role: " + auth.userRole);
+        //     if(auth.isLoggedIn && auth.userRole === 'author'){
+        //         const editBtn = document.getElementById('edit_article_btn');
+        //         editBtn.href = `article_edit.html?articleId=${articleId}`;
+        //         editBtn.style.display = 'inline-block'; 
+        //     }
+        //     loadArticleDetails(articleId);
+        //     loadArticleComments(articleId);
+        //     loadAds();
+        // });
+
+
+    </script>
+
+</body>
+</html>

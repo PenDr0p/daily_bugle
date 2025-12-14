@@ -1,0 +1,73 @@
+<html>
+<head>
+    <title>The Daily Bugle</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="daily_bugle.js"></script>
+</head>
+<header>
+    <row class="header-row">
+        <a href="index.html">
+            <h2>The Daily Bugle</h2>
+        </a>
+        <a href="login.html">
+            <button type="button">Login</button>
+        </a>
+    </row>
+</header>
+<body>
+    <h1>Home Page</h1>
+    <div class="text-center">
+        <span>Hello: </span><span id="username_display">Anonymous</span>
+    </div>
+    <br><br>
+
+     <!-- Search UI -->
+    <row>
+        <input type="text" id="article_search" placeholder="Search articles (headline, teaser, story)" style="width:50%;" />
+        <button type="button" onclick="searchArticles()">Search</button>
+        <button type="button" onclick="clearSearch()">Clear</button>
+    </row>
+    <br>
+
+    <row>
+        <a id="add_article_btn" href="#" style="display: none;">
+            <button type="button">Add Article</button>
+        </a>
+    </row>
+    <br>
+    <a id="headline_article" href="#">
+        <span id="headline_title">Headline article here</span>
+        <span id="headline_teaser">Teaser of headline article...</span>
+        <span id="headline_img">img</span>
+        <span id="headline_categories">...</span>
+        <span id="headline_date">Publish Date: </span>
+
+    </a>
+    <br><br>
+    <row>
+        <column>
+            <h3> More Articles </h3>
+            <span id="articleList">Loading articles...</span>
+        </column>
+        <column>
+            <span id="adsList">Ads...</span>
+        </column>
+    </row>
+</body>
+<script>
+    // Load articles on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        const auth = checkAuthStatus();
+        //loadHeadlineArticle();
+        loadArticles();
+        loadAds();
+
+        if(auth.isLoggedIn && auth.userRole === 'author'){
+            const editBtn = document.getElementById('add_article_btn');
+            editBtn.href = `add_article.html`;
+            editBtn.style.display = 'inline-block'; 
+        }
+    });
+
+</script>
+</html>

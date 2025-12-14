@@ -1,0 +1,73 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: daily-bugle
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: daily-bugle
+  template:
+    metadata:
+      labels:
+        app: daily-bugle
+    spec:
+      containers:
+      # HTTP Tier (Apache Proxy)
+      - name: apache-proxy
+        image: daily-bugle-apache:latest
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 80
+          name: http
+      
+      - name: frontend
+        image: daily-bugle-frontend:latest
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 8080
+          name: frontend-http
+      
+      # Node.JS Tier (Backend Services)
+      - name: ad-service
+        image: daily-bugle-ad:latest
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 3011
+          name: ads
+      
+      - name: article-service
+        image: daily-bugle-article:latest
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 3012
+          name: articles
+      
+      - name: comment-service
+        image: daily-bugle-comment:latest
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 3013
+          name: comments
+      
+      - name: login-service
+        image: daily-bugle-login:latest
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 3014
+          name: login
+      
+      # MongoDB Tier
+      - name: mongodb
+        image: mongo:latest
+        ports:
+        - containerPort: 27017
+          name: mongo
+        volumeMounts:
+        - name: mongo-storage
+          mountPath: /data/db
+      
+      volumes:
+      - name: mongo-storage
+        persistentVolumeClaim:
+          claimName: mongo-pvc

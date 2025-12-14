@@ -1,0 +1,68 @@
+version: '3.8'
+
+services:
+  apache-proxy:
+    build:
+      context: ./apache
+      dockerfile: Dockerfile
+    ports:
+      - "8080:80"
+    depends_on:
+      - ad
+      - article
+      - comment
+      - login
+      - frontend
+
+  frontend:
+    build:
+      context: ./front_end
+      dockerfile: Dockerfile
+    expose:
+      - "80"
+
+  mongodb:
+    image: mongo:latest
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+  ad:
+    build:
+      context: ./back_end/ad_service
+      dockerfile: Dockerfile
+    expose:
+      - "3011"
+    depends_on:
+      - mongodb
+
+  article:
+    build:
+      context: ./back_end/article_service
+      dockerfile: Dockerfile
+    expose:
+      - "3012"
+    depends_on:
+      - mongodb
+
+  comment:
+    build:
+      context: ./back_end/comment_service
+      dockerfile: Dockerfile
+    expose:
+      - "3013"
+    depends_on:
+      - mongodb
+
+  login:
+    build:
+      context: ./back_end/login_service
+      dockerfile: Dockerfile
+    expose:
+      - "3014"
+    depends_on:
+      - mongodb
+
+volumes:
+  mongo-data:
